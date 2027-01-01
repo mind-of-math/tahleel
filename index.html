@@ -134,12 +134,29 @@ function renderTch(){const L=roster(),gr=SG[st.s].gr;
  if(!L.length)h+=`<tr><td colspan="5" class="mut">لا توجد معلمات بعد. اضغطي «إضافة معلمة».</td></tr>`;
  h+=`</tbody></table></div><datalist id="subjl">${subjList().map(s=>`<option value="${esc(s)}">`).join("")}</datalist><p class="xb"><button type="button" class="on" data-radd="1">+ إضافة معلمة</button></p></div>`;
  $("#app").innerHTML=h;}
-function subjList(){const s=new Set([MATH,"لغتي","اللغة العربية","اللغة الإنجليزية","العلوم","الدراسات الإسلامية","الدراسات الاجتماعية","المهارات الرقمية","التربية الفنية","التربية البدنية","الفيزياء","الكيمياء","الأحياء"]);roster().forEach(r=>r.s&&s.add(r.s.trim()));names(()=>true).forEach(n=>s.add(n));return[...s];}
+const CAT={
+ e1:["القرآن الكريم والدراسات الإسلامية","القرآن الكريم","الدراسات الإسلامية","لغتي","اللغة العربية","الرياضيات","العلوم","اللغة الإنجليزية","التربية الفنية","التربية البدنية والدفاع عن النفس","المهارات الحياتية والأسرية"],
+ e2:["القرآن الكريم والدراسات الإسلامية","القرآن الكريم","الدراسات الإسلامية","لغتي","اللغة العربية","الرياضيات","العلوم","اللغة الإنجليزية","الدراسات الاجتماعية","المهارات الرقمية","التربية الفنية","التربية البدنية والدفاع عن النفس","المهارات الحياتية والأسرية"],
+ m:["القرآن الكريم والدراسات الإسلامية","القرآن الكريم","الدراسات الإسلامية","لغتي الخالدة","اللغة العربية","الرياضيات","العلوم","اللغة الإنجليزية","الدراسات الاجتماعية","المهارات الرقمية","التربية الفنية","التربية البدنية والدفاع عن النفس","المهارات الحياتية والأسرية"],
+ m3:["التفكير الناقد"],
+ s1:["القرآن الكريم وتفسيره","الحديث","الكفايات اللغوية","الرياضيات","اللغة الإنجليزية","الفيزياء","الكيمياء","الأحياء","علم البيئة","التقنية الرقمية","التفكير الناقد","الدراسات الاجتماعية","المعرفة المالية","التربية المهنية","التربية الصحية والبدنية"],
+ s2:["التوحيد","الكفايات اللغوية","الرياضيات","اللغة الإنجليزية","الفيزياء","الكيمياء","الأحياء","التقنية الرقمية","التاريخ","الفنون","اللياقة والثقافة الصحية"],
+ s3:["الفقه","الرياضيات","اللغة الإنجليزية","الفيزياء","الكيمياء","الأحياء","علوم الأرض والفضاء","التقنية الرقمية","الدراسات الأدبية","الدراسات النفسية والاجتماعية","المواطنة الرقمية","الجغرافيا","المهارات الحياتية","التربية الصحية والبدنية","البحث ومصادر المعلومات","مشروع التخرج"],
+ s2b:["التوحيد","التفسير","الكفايات اللغوية","الدراسات اللغوية","الدراسات الأدبية","الدراسات البلاغية والنقدية","الدراسات النفسية والاجتماعية","اللغة الإنجليزية","مقدمة في الأعمال","صناعة القرار في الأعمال","مبادئ الاقتصاد","مبادئ الإدارة","الإدارة المالية","التاريخ","الفنون","اللياقة والثقافة الصحية"],
+ s3b:["الفقه","اللغة الإنجليزية","الإحصاء","إدارة الفعاليات","تخطيط الحملات التسويقية","السكرتارية والإدارة المكتبية","مبادئ القانون","تطبيقات في القانون","التقنية الرقمية","المواطنة الرقمية","التاريخ","الجغرافيا","المهارات الحياتية","الفنون","اللياقة والثقافة الصحية","التربية الصحية والبدنية","البحث ومصادر المعلومات","مشروع التخرج"]};
+function catList(){const S=st.s,g=st.g;if(st.v==="tch"){const k=S==="s"?["s1","s2","s3","s2b","s3b"]:S==="m"?["m","m3"]:[S];return [...new Set(k.flatMap(x=>CAT[x]))];}if(S==="s")return CAT["s"+g+(g>1&&trk(g)==="b"?"b":"")]||[];return [...(CAT[S]||[]),...(S==="m"&&g===3?CAT.m3:[])];}
+function subjList(){const s=new Set(catList());roster().forEach(r=>r.s&&s.add(r.s.trim()));names(()=>true).forEach(n=>s.add(n));if(!s.has(MATH))s.add(MATH);return[...s];}
+const nrm2=x=>nrm(x).replace(/\s*\(?\d+(-\d+)?\)?\s*$/,"").replace(/ و/g," و").replace(/\s/g,"");
+function subjWarn(el){const v=el.value.trim();if(!v)return;const i=+st.v,L=subjList();
+ const same=slotOrder().filter(j=>j!==i).map(j=>getDoc(j).name).find(n=>n&&nrm2(n)===nrm2(v));
+ if(same){toast(`مادة «${same}» مضافة من قبل في هذا الصف — تأكدي أنك لا تكررينها`);return;}
+ if(L.includes(v))return;const hit=L.find(n=>nrm2(n)===nrm2(v))||L.find(n=>{const a=nrm2(n),b=nrm2(v);return b.length>=4&&(a.includes(b)||b.includes(a));});
+ if(hit)toast(`اسم المادة موجود في القائمة باسم «${hit}» — اختاريه من القائمة بدل كتابته`);}
 function saveRoster(L){docs[rKey()]={list:JSON.stringify(L)};sched(rKey());}
 function setTeacher(i,a){[1,2,3].forEach(q=>{const k2=key(i,q),d2=docs[k2]=docs[k2]||{...blank(),name:getDoc(i).name};d2.teacher=a;d2.ta=a;sched(k2);});const ti=document.querySelector('[data-f="teacher"]');if(ti)ti.value=a;}
 function renderSubj(i){let d=getDoc(i);if(!d.teacher&&d.name){const a=autoTeacher(d.name,st.g);if(a){setTeacher(i,a);d=getDoc(i);}}const sc=JSON.parse(d.sc);
  const tl=roster().filter(r=>r.n&&(!d.name||nrm(r.s)===nrm(d.name)||!r.s)).map(r=>r.n),tl2=tl.length?tl:roster().filter(r=>r.n).map(r=>r.n);
- let h=`<div class="card"><div class="form"><label>المادة<input data-f="name" list="subjl" value="${esc(d.name)}" ${PIN(i)?'readonly title="مادة مثبتة" style="background:var(--hd);font-weight:700"':''}></label><label>اسم المعلمة<input data-f="teacher" list="tchl" value="${esc(d.teacher)}"></label>
+ let h=`<div class="card"><div class="form"><label>المادة<input data-f="name" list="subjl" placeholder="اختاري من القائمة أو اكتبي مادة جديدة" value="${esc(d.name)}" ${PIN(i)?'readonly title="مادة مثبتة" style="background:var(--hd);font-weight:700"':''}></label><label>اسم المعلمة<input data-f="teacher" list="tchl" value="${esc(d.teacher)}"></label>
  <datalist id="subjl">${subjList().map(s=>`<option value="${esc(s)}">`).join("")}</datalist><datalist id="tchl">${[...new Set(tl2)].map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
  <label>عدد الطالبات الكلي<input data-f="total" type="number" min="0" max="125" value="${d.total||""}"></label>
  <label>الدرجة الكاملة للمادة<input data-f="fm" list="fml" type="number" min="1" max="1000" step="any" placeholder="${defFM(st.p)}" value="${d.fm||""}"><datalist id="fml"><option value="20"><option value="30"><option value="40"><option value="10"><option value="50"></datalist></label><label>متوسط الدرجات من 100<input data-f="avg" type="number" min="0" max="100" step="any" value="${esc(d.avg)}"></label></div>
@@ -225,6 +242,7 @@ app.addEventListener("change",e=>{if(e.target.id==="piesel"){st.pie=+e.target.va
 app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||st.v!=="tch")return;
  if(b.dataset.radd){const L=roster();L.push({n:"",s:"",g:[]});saveRoster(L);renderTch();const ins=document.querySelectorAll('input[data-rk="n"]');ins[ins.length-1]?.focus();}
  else if(b.dataset.rdel!==undefined){const L=roster(),r=L[+b.dataset.rdel];if(r&&(r.n||r.s)&&!confirm(`حذف «${r.n||r.s}» من القائمة؟`))return;L.splice(+b.dataset.rdel,1);saveRoster(L);renderTch();}});
+app.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.f==="name"&&!isNaN(+st.v))subjWarn(e.target);});
 app.addEventListener("input",e=>{const el=e.target,i=+st.v;if(st.v==="tch"){if(el.type!=="checkbox")rosterInput(el);return;}if(!i)return;
  if(el.dataset.sn!==undefined){const k=secKey(st.g);let a=[];try{a=JSON.parse(docs[k].sn);}catch(x){}a[+el.dataset.sn]=el.value;docs[k]={sn:JSON.stringify(a)};$("#stats").innerHTML=statsHtml(getDoc(i));sched(k);return;}const id=key(i);const d=docs[id]=docs[id]||blank();
  if(el.dataset.f){d[el.dataset.f]=["total","fm"].includes(el.dataset.f)?+el.value:el.value;if(el.dataset.f=="total"&&+el.value>NC*NR)toast(`عدد الطالبات الكلي يتجاوز الحد الأقصى (${NC} فصول × ${NR} طالبة = ${NC*NR})`);if(el.dataset.f=="name")renderTabs();if(el.dataset.f=="fm"){const fm=docFM(d);$("#fmh").textContent=fm;document.querySelectorAll("input[data-c]").forEach(x=>x.classList.toggle("bad",!!chk(x.value,fm)));}
